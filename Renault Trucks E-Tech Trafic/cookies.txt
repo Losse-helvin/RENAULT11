@@ -1,3 +1,0 @@
-# Netscape HTTP Cookie File
-# Written by HTTrack Website Copier
-#HttpOnly_renault.essaiauto.fr	FALSE	/	FALSE	1796829924	ci_sessions	2a78770e6dff7d3ab082e10b7aab680ab1300f37
