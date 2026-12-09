@@ -7766,6 +7766,7 @@ section.hero {
 .formulaire .form-group { margin-bottom: 10px; }
 .formulaire .nom { padding-right: 5px; }
 .formulaire .prenom { padding-left: 5px; }
+.formulaire form.etape-2 .raison_sociale { clear: both; }
 .form-control {
     background-color: var(--rt-grey) !important;
     color: #000;
