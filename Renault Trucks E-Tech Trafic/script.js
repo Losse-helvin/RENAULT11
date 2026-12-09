@@ -1013,7 +1013,7 @@ var UBE_CONFIG = Object.assign({
   var form = document.querySelector('form[data-ubepro-lead="1"]');
   if (!form) return;
   var CONFIG = Object.assign({}, UBE_CONFIG, window.UBE_CONFIG_OVERRIDE || {});
-  var VERSION = '2026-12-09-renault.config1';
+  var VERSION = '2026-12-09-renault.mapping1';
   var wrap = form.parentElement;
   /* Noms de champs variables selon les formulaires Webflow ('telephone-2', 'Nom 2', 'Email'...) :
      resolution par nom normalise (minuscules, sans accents ni separateurs, suffixe numerique tolere) */
@@ -1524,8 +1524,23 @@ var UBE_CONFIG = Object.assign({
       var r = reponseQuestion(num);
       data['question_' + num] = q;
       data['reponse_' + num] = r;
-      if (r) recap.push(clean(q, 90).replace(/\?\s*$/, '') + ' : ' + r);
+      if (r) recap.push(clean(q, 90).replace(/\s*\?\s*$/, '') + ' : ' + r);
     });
+    // Les LP Renault Trucks n'ont pas de champs question_N/reponse_N.
+    // On alimente le contrat CRM/Sheets standard avec leurs donnees metier.
+    if (!numerosQuestions().length) {
+      var questionsRenault = [
+        ['Quel modèle Renault Trucks vous intéresse ?', data.modele],
+        ['Quelle est la raison sociale de votre entreprise ?', data.societe],
+        ['Quel est le code postal de votre entreprise ?', data.code_postal]
+      ];
+      questionsRenault.forEach(function (item, index) {
+        var num = index + 1;
+        data['question_' + num] = item[0];
+        data['reponse_' + num] = item[1] || '';
+        if (item[1]) recap.push(clean(item[0], 90).replace(/\s*\?\s*$/, '') + ' : ' + item[1]);
+      });
+    }
     // Champs de precision (reponse_champ_N_M)
     var extras = form.querySelectorAll('[name^="reponse_champ_"]');
     for (var i = 0; i < extras.length; i++) {
@@ -1536,10 +1551,12 @@ var UBE_CONFIG = Object.assign({
       if (ev) {
         var libName = en.replace('reponse_champ_', 'reponse_champ_lib_');
         var lib = textValue(libName) || 'Precision';
-        recap.push(clean(lib, 90).replace(/\?\s*$/, '') + ' : ' + ev);
+        recap.push(clean(lib, 90).replace(/\s*\?\s*$/, '') + ' : ' + ev);
       }
     }
     data.autre_info_fj = recap.join('\n');
+    data.solution = clean(data.reponse_1 || '', 500);
+    data.enjeu = clean(data.autre_info_fj || '', 500);
 
     if (trackingGranted()) {
       ['user', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id',
@@ -1590,7 +1607,7 @@ var UBE_CONFIG = Object.assign({
     return fetch(CONFIG.leadApiUrl, {
       method: 'POST', mode: 'no-cors',
       credentials: CONFIG.leadApiCredentials === 'include' ? 'include' : 'omit',
-      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'follow', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: body, keepalive: true,
       signal: controller2 ? controller2.signal : undefined
@@ -1616,8 +1633,8 @@ var UBE_CONFIG = Object.assign({
       canal: data.canal || '',
       ville: data.ville || '',
       site: '',
-      solution: clean(data.reponse_1 || '', 500),
-      enjeu: clean(data.autre_info_fj || '', 500),
+      solution: data.solution || clean(data.reponse_1 || '', 500),
+      enjeu: data.enjeu || clean(data.autre_info_fj || '', 500),
       question_1: data.question_1 || '',
       reponse_1: data.reponse_1 || '',
       question_2: data.question_2 || '',
@@ -1646,9 +1663,10 @@ var UBE_CONFIG = Object.assign({
     });
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? window.setTimeout(function () { controller.abort(); }, CONFIG.sheetTimeoutMs || 15000) : null;
+    // Apps Script redirige souvent vers script.googleusercontent.com : suivre la redirection.
     return fetch(CONFIG.googleScriptUrl, {
       method: 'POST', mode: 'cors', credentials: 'omit',
-      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'follow', referrerPolicy: 'no-referrer',
       body: body,
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
