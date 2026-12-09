@@ -1013,7 +1013,7 @@ var UBE_CONFIG = Object.assign({
   var form = document.querySelector('form[data-ubepro-lead="1"]');
   if (!form) return;
   var CONFIG = Object.assign({}, UBE_CONFIG, window.UBE_CONFIG_OVERRIDE || {});
-  var VERSION = '2026-12-09-renault.config1';
+  var VERSION = '2026-12-09-renault.redirect1';
   var wrap = form.parentElement;
   /* Noms de champs variables selon les formulaires Webflow ('telephone-2', 'Nom 2', 'Email'...) :
      resolution par nom normalise (minuscules, sans accents ni separateurs, suffixe numerique tolere) */
@@ -1590,7 +1590,7 @@ var UBE_CONFIG = Object.assign({
     return fetch(CONFIG.leadApiUrl, {
       method: 'POST', mode: 'no-cors',
       credentials: CONFIG.leadApiCredentials === 'include' ? 'include' : 'omit',
-      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'follow', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: body, keepalive: true,
       signal: controller2 ? controller2.signal : undefined
@@ -1646,9 +1646,10 @@ var UBE_CONFIG = Object.assign({
     });
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? window.setTimeout(function () { controller.abort(); }, CONFIG.sheetTimeoutMs || 15000) : null;
+    // Apps Script redirige souvent vers script.googleusercontent.com : suivre la redirection.
     return fetch(CONFIG.googleScriptUrl, {
       method: 'POST', mode: 'cors', credentials: 'omit',
-      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+      cache: 'no-store', redirect: 'follow', referrerPolicy: 'no-referrer',
       body: body,
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
