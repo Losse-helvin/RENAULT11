@@ -594,9 +594,9 @@ $(document).ready(function () {
     }
 
     // Étape 1 (maquette) : civilité, modèle, nom, prénom
-    // Étape 2 : e-mail, téléphone, raison sociale, code postal, Siret
+    // Étape 2 : e-mail, téléphone, raison sociale, code postal
     var etape1 = ['civilite', 'modele', 'nom', 'prenom'];
-    var etape2 = ['email', 'telephone', 'raison_sociale', 'code_postal', 'siret'];
+    var etape2 = ['email', 'telephone', 'raison_sociale', 'code_postal'];
 
     function group(name) {
         return $("[name=" + name + "]").closest('.form-group');
@@ -608,10 +608,9 @@ $(document).ready(function () {
             && nom.length >= 3 && prenom.length >= 3;
     }
     function etape2Ok() {
-        var cp = $("[name=code_postal]").val(), siret = $.trim($("[name=siret]").val());
+        var cp = $("[name=code_postal]").val();
         return isValidEmail($("[name=email]").val()) && isValidTelephone($("[name=telephone]").val())
-            && $.trim($("[name=raison_sociale]").val()) !== '' && /^\d{5}$/.test(cp)
-            && /^\d{14}$/.test(siret);
+            && $.trim($("[name=raison_sociale]").val()) !== '' && /^\d{5}$/.test(cp);
     }
 
     function afficher(etape) {
