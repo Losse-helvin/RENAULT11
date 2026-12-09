@@ -1,0 +1,8 @@
+-qwC2%Ps2u1%s%uN0%I0p3DaK0H0%kf2%f#f -F "Mozilla/5.0 (compatible; HTTrack/3.x; +https://www.httrack.com/)" -%F "<!-- Mirrored from {url} by HTTrack Website Copier/3.x [XR&CO], {date} -->" -%l "fr, en, *" https://renault.essaiauto.fr/trafic?utm_campaign=2026-11-renault-trafic&utm_source=email&utm_medium=email&utm_term=6877&advc=1382-587-6877-24541-417717-0&avpid=3eaf7f06bad15e361a71d60e70d808d84eee45f179f510ecc0c287908a3af20c&pba=c9ce76dbe51c9ed98067e6c00d2339bb&source=6877 -O1 "C:\\Mes Sites Web\\Renault Trucks E-Tech Trafic" +*.png +*.gif +*.jpg +*.jpeg +*.webp +*.avif +*.svg +*.css +*.js +*.woff2 +*.woff +*.ttf +*.otf +*.mp4 +*.webm -ad.doubleclick.net/* -mime:application/foobar
+File generated automatically on Wed, 09 Dec 2026 16:25:23, do NOT edit
+
+To update a mirror, just launch httrack without any parameters
+The existing cache will be used (and modified)
+To have other options, retype all parameters and launch HTTrack
+To continue an interrupted mirror, just launch httrack without any parameters
+
