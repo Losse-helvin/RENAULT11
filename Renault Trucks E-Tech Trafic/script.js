@@ -667,9 +667,10 @@ $(document).ready(function () {
 (function () {
   'use strict';
 
+  var publicConfig = window.UBE_CONFIG || {};
   var CONFIG = Object.assign({
-    apiUrl: 'https://mc.hellolead.pro/mon_compte/api/smspartner/envoi_code_verification.php',
-    cooldown: 120
+    apiUrl: publicConfig.smsApiUrl || 'https://mc.hellolead.pro/mon_compte/api/smspartner/envoi_code_verification.php',
+    cooldown: publicConfig.smsCooldown || 120
   }, window.SMS_VERIFICATION_CONFIG || {});
 
   var VERSION = '2026-10-26-sms1';
@@ -973,16 +974,12 @@ $(document).ready(function () {
 /* =====================================================================
    CRM HelloLead + Google Sheets + tracking URL
    ===================================================================== */
-window.UBE_CONFIG_OVERRIDE = Object.assign({}, window.UBE_CONFIG_OVERRIDE, {
-  formName: 'Renault Trucks E-Tech Trafic',
-  source: 'renault-trucks-e-tech-trafic'
-});
 /* =====================================================================
    lead-handler.js - Renault Trucks : soumission autonome alignee sur la
    LP de reference "assurance-consultant-conseil-v2" (production).
    ---------------------------------------------------------------------
    - CRM production HelloLead : enveloppe { payload: { formId, id,
-     data } }, transport "nocors" (sendBeacon/fetch text/plain) ou "cors".
+     data } }, transport "nocors" (fetch text/plain keepalive) ou "cors".
    - Google Sheets (Apps Script partage AGV/AMR) : champs plats
      form-urlencoded, reponse status:"ok" verifiee, mapping
      q1-q3 + solution + enjeu (recap autre_info_fj construit par scan
@@ -997,26 +994,26 @@ window.UBE_CONFIG_OVERRIDE = Object.assign({}, window.UBE_CONFIG_OVERRIDE, {
    - Interception de l'envoi simule jQuery (Formly $form.submit()) +
      capture native. APIs QA : window.lpLead, window.lpTracking.
    ===================================================================== */
-var UBE_CONFIG = {
+var UBE_CONFIG = Object.assign({
   leadApiUrl: 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php',
   leadApiMode: 'nocors',
   leadApiCredentials: 'omit',
   googleScriptUrl: 'https://script.google.com/macros/s/AKfycbwrbyCb9-cAmIRPGNvnb-aM-CkhQAerrkfP3_HSw-ewmThxsn4vbZt5daaq2aOnL01a1w/exec',
   sheetTimeoutMs: 15000,
-  formId: 'c26611810218480n',          // a confirmer/enregistrer cote CRM
+  formId: '',
   formName: 'Email Form',
-  source: '',   // source de secours sans campagne
-  microField: '',  // champ radio auto-entrepreneur ('' = aucun)
+  source: '',
+  microField: '',
   publicLandingPath: '',
   debug: false
-};
+}, window.UBE_CONFIG || {});
 
 (function () {
   'use strict';
   var form = document.querySelector('form[data-ubepro-lead="1"]');
   if (!form) return;
   var CONFIG = Object.assign({}, UBE_CONFIG, window.UBE_CONFIG_OVERRIDE || {});
-  var VERSION = '2026-10-27-ubepro.fonctionnel2-sms1';
+  var VERSION = '2026-12-09-renault.config1';
   var wrap = form.parentElement;
   /* Noms de champs variables selon les formulaires Webflow ('telephone-2', 'Nom 2', 'Email'...) :
      resolution par nom normalise (minuscules, sans accents ni separateurs, suffixe numerique tolere) */
@@ -1516,7 +1513,7 @@ var UBE_CONFIG = {
     if (champExiste('ville')) data.ville = textValue('ville');
     if (champExiste('civilite')) data.civilite = radioValue('civilite') || textValue('civilite');
     if (champExiste('siret')) data.siret = textValue('siret');
-    data.source = tracking.ltm_source || tracking.utm_source || tracking.source || CONFIG.source;
+    data.source = tracking.ltm_source || tracking.utm_source || tracking.source || '';
     data.categorie = getCurrentUrlCategory() || textValue('categorie') || tracking.categorie || '';
     data.coordonnee = textValue('coordonnee') || '1';
     data.consentement = String(radioValue('consentement')).toLowerCase() === 'oui' ? 'oui' : 'non';
@@ -1572,10 +1569,11 @@ var UBE_CONFIG = {
     var body = JSON.stringify({ payload: { formId: CONFIG.formId, id: submissionId, data: data } });
     if (CONFIG.leadApiMode === 'cors') {
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = controller ? window.setTimeout(function () { controller.abort(); }, 6000) : null;
+      var timer = controller ? window.setTimeout(function () { controller.abort(); }, 8000) : null;
       return fetch(CONFIG.leadApiUrl, {
         method: 'POST', mode: 'cors',
         credentials: CONFIG.leadApiCredentials === 'include' ? 'include' : 'omit',
+        cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         body: body,
         signal: controller ? controller.signal : undefined
@@ -1587,19 +1585,12 @@ var UBE_CONFIG = {
         });
       }).finally(function () { if (timer) window.clearTimeout(timer); });
     }
-    try {
-      if (navigator.sendBeacon) {
-        var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
-        if (navigator.sendBeacon(CONFIG.leadApiUrl, blob)) {
-          return Promise.resolve({ state: 'unverified', confirmed: false, via: 'beacon' });
-        }
-      }
-    } catch (e) { debugLog('sendBeacon CRM \u00e9chou\u00e9; repli fetch.', e); }
     var controller2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer2 = controller2 ? window.setTimeout(function () { controller2.abort(); }, 6000) : null;
+    var timer2 = controller2 ? window.setTimeout(function () { controller2.abort(); }, 12000) : null;
     return fetch(CONFIG.leadApiUrl, {
       method: 'POST', mode: 'no-cors',
       credentials: CONFIG.leadApiCredentials === 'include' ? 'include' : 'omit',
+      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: body, keepalive: true,
       signal: controller2 ? controller2.signal : undefined
@@ -1611,6 +1602,7 @@ var UBE_CONFIG = {
   function buildSheetData(data) {
     var sheetData = {
       form_id: CONFIG.formId,
+      form_name: CONFIG.formName || '',
       id_lead: submissionId,
       civilite: data.civilite || '',
       nom: data.nom || '',
@@ -1632,7 +1624,8 @@ var UBE_CONFIG = {
       reponse_2: data.reponse_2 || '',
       question_3: data.question_3 || '',
       reponse_3: data.reponse_3 || '',
-      source: data.source || CONFIG.source,
+      autre_info_fj: data.autre_info_fj || '',
+      source: data.source || '',
       categorie: data.categorie || '',
       website: ''
     };
@@ -1655,6 +1648,7 @@ var UBE_CONFIG = {
     var timer = controller ? window.setTimeout(function () { controller.abort(); }, CONFIG.sheetTimeoutMs || 15000) : null;
     return fetch(CONFIG.googleScriptUrl, {
       method: 'POST', mode: 'cors', credentials: 'omit',
+      cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
       body: body,
       signal: controller ? controller.signal : undefined
     }).then(function (response) {
@@ -1815,7 +1809,9 @@ var UBE_CONFIG = {
       var sheet = results[1];
       if (!crm.ok) debugLog('\u00c9chec du transport CRM.', crm.error);
       if (!sheet.ok) debugLog('\u00c9chec du transport Google Sheets.', sheet.error);
-      if (crm.ok || sheet.ok) {
+      var crmConfirmed = crm.ok && crm.result && crm.result.confirmed;
+      var sheetConfirmed = sheet.ok && sheet.result && sheet.result.confirmed;
+      if (crmConfirmed || sheetConfirmed) {
         showMerci();
       } else {
         sending = false;
@@ -1858,6 +1854,7 @@ var UBE_CONFIG = {
       leadApiUrl: CONFIG.leadApiUrl,
       leadApiMode: CONFIG.leadApiMode,
       formId: CONFIG.formId,
+      formName: CONFIG.formName,
       googleScriptUrl: CONFIG.googleScriptUrl,
       source: CONFIG.source
     },
