@@ -1513,8 +1513,8 @@ var UBE_CONFIG = Object.assign({
     if (champExiste('ville')) data.ville = textValue('ville');
     if (champExiste('civilite')) data.civilite = radioValue('civilite') || textValue('civilite');
     if (champExiste('siret')) data.siret = textValue('siret');
-    data.source = tracking.ltm_source || tracking.utm_source || tracking.source || CONFIG.source;
-    data.categorie = getCurrentUrlCategory() || textValue('categorie') || tracking.categorie || CONFIG.categorie || '';
+    data.source = tracking.ltm_source || tracking.utm_source || tracking.source || '';
+    data.categorie = getCurrentUrlCategory() || textValue('categorie') || tracking.categorie || '';
     data.coordonnee = textValue('coordonnee') || '1';
     data.consentement = String(radioValue('consentement')).toLowerCase() === 'oui' ? 'oui' : 'non';
 
@@ -1625,7 +1625,7 @@ var UBE_CONFIG = Object.assign({
       question_3: data.question_3 || '',
       reponse_3: data.reponse_3 || '',
       autre_info_fj: data.autre_info_fj || '',
-      source: data.source || CONFIG.source,
+      source: data.source || '',
       categorie: data.categorie || '',
       website: ''
     };
