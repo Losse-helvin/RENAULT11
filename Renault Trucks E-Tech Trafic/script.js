@@ -948,6 +948,9 @@ $(document).ready(function () {
      * API publique utilisee par lead-handler.js pour bloquer l'envoi du
      * lead tant que le numero saisi n'est pas verifie.
      */
+    if (publicConfig.smsRequired === false) {
+      box.style.display = 'none';
+    }
     window.smsVerification = Object.freeze({
       version: VERSION,
       estVerifie: function (number) {
@@ -1013,7 +1016,7 @@ var UBE_CONFIG = Object.assign({
   var form = document.querySelector('form[data-ubepro-lead="1"]');
   if (!form) return;
   var CONFIG = Object.assign({}, UBE_CONFIG, window.UBE_CONFIG_OVERRIDE || {});
-  var VERSION = '2026-12-09-renault.mapping1';
+  var VERSION = '2026-12-09-renault.sms-test1';
   var wrap = form.parentElement;
   /* Noms de champs variables selon les formulaires Webflow ('telephone-2', 'Nom 2', 'Email'...) :
      resolution par nom normalise (minuscules, sans accents ni separateurs, suffixe numerique tolere) */
@@ -1783,13 +1786,14 @@ var UBE_CONFIG = Object.assign({
       phone.focus();
       return;
     }
-    /* Verification SMS (verification-sms.js) : l'envoi du lead exige un numero verifie. */
+    /* Verification SMS : configurable pour permettre les tests CRM/Sheets. */
+    var smsRequired = CONFIG.smsRequired !== false;
     var smsModule = window.smsVerification;
-    if (phone && (!smsModule || typeof smsModule.estVerifie !== 'function')) {
+    if (phone && smsRequired && (!smsModule || typeof smsModule.estVerifie !== 'function')) {
       erreur('Vérification par SMS indisponible. Rechargez la page puis réessayez.');
       return;
     }
-    if (phone && !smsModule.estVerifie(currentPhone())) {
+    if (phone && smsRequired && !smsModule.estVerifie(currentPhone())) {
       erreur(/^0[67]\d{8}$/.test(currentPhone())
         ? 'Veuillez vérifier votre numéro par SMS (bouton « Recevoir le code ») avant l’envoi du formulaire.'
         : 'Un numéro mobile français (06 ou 07) vérifié par SMS est requis pour envoyer le formulaire.');
