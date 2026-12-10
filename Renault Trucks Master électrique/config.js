@@ -10,5 +10,6 @@ window.UBE_CONFIG = Object.freeze({
   sheetTimeoutMs: 15000,
   smsApiUrl: 'https://mc.hellolead.pro/mon_compte/api/smspartner/envoi_code_verification.php',
   smsCooldown: 120,
+  smsRequired: false, // Mode test CRM/Sheets : remettre true pour exiger le SMS.
   source: ''
 });
